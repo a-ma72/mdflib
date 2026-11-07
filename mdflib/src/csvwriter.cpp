@@ -7,13 +7,13 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
-#include <filesystem>
+#include "filepath.h"
 #include <iostream>
 #include <limits>
 #include <type_traits>
 #include <mdf/mdflogstream.h>
 
-using namespace std::filesystem;
+using namespace fs;
 
 namespace {
 // A quote inside a quoted CSV field is written as two quotes
@@ -198,7 +198,7 @@ bool CsvWriter::Convert(ChannelObserverList& observer_list) {
       file_ << '\n';
     }
     file_.close();
-    std::filesystem::rename(temp_filename_, dest_filename_);
+    rename(temp_filename_, dest_filename_);
     saved = true;
   } catch (const std::exception& err) {
     MDF_ERROR() << "File save error. Error: " << err.what();
