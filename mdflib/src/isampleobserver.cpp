@@ -48,15 +48,6 @@ bool ISampleObserver::OnSample(uint64_t sample, uint64_t record_id,
   return continue_reading;
 }
 
-bool ISampleObserver::OnSample(uint64_t sample, uint64_t record_id,
-                               const uint8_t* record, size_t size) {
-  std::vector<uint8_t> copy;
-  if (record != nullptr && size > 0) {
-    copy.assign(record, record + size);
-  }
-  return OnSample(sample, record_id, copy);
-}
-
 
 void ISampleObserver::FindVlsdRecord(const IChannelGroup& channel_group) {
   const auto channel_list = channel_group.Channels();

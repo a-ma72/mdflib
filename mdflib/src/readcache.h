@@ -14,10 +14,6 @@
 #include "dg4block.h"
 #include "dg3block.h"
 
-namespace mdf {
-class DgRange;
-}
-
 namespace mdf::detail {
 
 class ReadCache {
@@ -27,16 +23,6 @@ class ReadCache {
 
   bool ParseRecord();
   bool ParseRangeRecord(DgRange& range);
-
-  /** \brief True for one fixed-length channel group and no record id. */
-  bool CanWalkSorted() const;
-
-  /** \brief Walk that group as a pointer into each inflated block.
-   *
-   * No per-record copy. \a range stops the walk after its last sample.
-   * Records that cross a block boundary are assembled once.
-   */
-  void WalkSorted(mdf::DgRange* range);
 
   /** \brief Seek to the first sample of a sorted, fixed-stride window.
    *
@@ -105,8 +91,6 @@ class ReadCache {
   std::vector<uint8_t> record_buffer_;
 
   uint64_t ParseRecordId();
-  bool LoadBlock();
-  const Cg4Block* SortedGroup(size_t& stride) const;
   bool GetNextByte(uint8_t& input);
   void GetArray(std::vector<uint8_t>& buffer);
   void SkipBytes(size_t nof_skip);
