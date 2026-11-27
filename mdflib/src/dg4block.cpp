@@ -327,7 +327,11 @@ void Dg4Block::ReadData(std::streambuf& buffer) {
     }
   }
   ReadCache read_cache(this, buffer);
-  while (read_cache.ParseRecord()) {
+  if (read_cache.CanWalkSorted()) {
+    read_cache.WalkSorted(nullptr);
+  } else {
+    while (read_cache.ParseRecord()) {
+    }
   }
 
   for (const auto& cg : cg_list_) {
@@ -432,7 +436,11 @@ void Dg4Block::ReadRangeData(std::streambuf& buffer, DgRange& range) {
   }
   ReadCache read_cache(this, buffer);
   read_cache.SkipSortedPrefix(range);
-  while (read_cache.ParseRangeRecord(range)) {
+  if (read_cache.CanWalkSorted()) {
+    read_cache.WalkSorted(&range);
+  } else {
+    while (read_cache.ParseRangeRecord(range)) {
+    }
   }
 
   for (const auto& cg : cg_list_) {

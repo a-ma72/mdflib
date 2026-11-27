@@ -8,6 +8,7 @@
  *
  */
 #pragma once
+#include <cstddef>
 #include <string>
 #include <vector>
 #include <map>
@@ -91,6 +92,9 @@ class IDataGroup : public IBlock {
   /** \brief Notifies the observer that a new sample record have been read.*/
   bool NotifySampleObservers(uint64_t sample, uint64_t record_id,
                              const std::vector<uint8_t>& record) const;
+  /** \brief Notifies observers with a pointer into the reader buffer. */
+  bool NotifySampleObservers(uint64_t sample, uint64_t record_id,
+                             const uint8_t* record, size_t size) const;
 
   /** \brief Clear all temporary sample and data buffers.
    *

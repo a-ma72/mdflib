@@ -7,6 +7,7 @@
  * \brief Interface class to a sample observer. This class is used internally.
  */
 #pragma once
+#include <cstddef>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -69,6 +70,14 @@ class ISampleObserver {
    */
   virtual bool OnSample(uint64_t sample, uint64_t record_id,
                         const std::vector<uint8_t>& record);
+
+  /** \brief Same as OnSample(), but the record is a pointer into the reader buffer.
+   *
+   * The default copies into a vector and calls OnSample(). Override this when the
+   * bytes must not be copied. The pointer is valid only for the duration of the call.
+   */
+  virtual bool OnSample(uint64_t sample, uint64_t record_id,
+                        const uint8_t* record, size_t size);
 
   /**
    * \brief Function that test if this observer needs to read a specific

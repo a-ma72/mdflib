@@ -75,6 +75,42 @@ bool IDataGroup::NotifySampleObservers(uint64_t sample, uint64_t record_id,
   return true;
 }
 
+bool IDataGroup::NotifySampleObservers(uint64_t sample, uint64_t record_id,
+    const uint8_t* record, size_t size) const {
+  if (fast_observer_list_.empty()) {
+    return false;
+  }
+
+  if ( fast_observer_list_.size() == 1) {
+    for (ISampleObserver* observer : observer_list_) {
+      if (observer == nullptr) {
+        continue;
+      }
+      const bool continue_reading = observer->OnSample(sample, record_id, record, size);
+      if (!continue_reading) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  auto itr = fast_observer_list_.find(record_id);
+  if (itr == fast_observer_list_.end()) {
+    return true;
+  }
+  auto& observer_list = itr->second;
+  for (ISampleObserver* observer : observer_list ) {
+    if (observer != nullptr) {
+      const bool continue_reading = observer->OnSample(sample, record_id, record, size);
+      if (!continue_reading) {
+        return false;
+      }
+    }
+  };
+
+  return true;
+}
+
 void IDataGroup::ClearData() {
   auto list = ChannelGroups();
   std::for_each(list.begin(),list.end(),
